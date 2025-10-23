@@ -1,0 +1,11 @@
+{
+  "flow" : {
+    "createdTimestamp" : 1761213530154,
+    "description" : "",
+    "identifier" : "sampleflow-how-this-works",
+    "lastModifiedTimestamp" : 1761213530154,
+    "name" : "sample_flow how this works",
+    "versionCount" : 0
+  },
+  "latest" : false
+}
