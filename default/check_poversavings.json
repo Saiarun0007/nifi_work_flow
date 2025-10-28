@@ -1,0 +1,146 @@
+{
+  "flow_configuration": {
+    "name": "PowerSavings_Pipeline_Config",
+    "version": "1.0",
+    "description": "Complete configuration for Power Savings Analytics Pipeline",
+    
+    "mongodb": {
+      "connection": {
+        "host": "localhost",
+        "port": 27017,
+        "database": "suncor",
+        "connection_string": "mongodb://localhost:27017",
+        "ssl_enabled": false,
+        "auth_mechanism": "SCRAM-SHA-1",
+        "connection_pool": {
+          "min_size": 5,
+          "max_size": 50,
+          "max_idle_time_ms": 60000
+        }
+      },
+      "collections": {
+        "systemInsights": "systemInsights",
+        "historicalTrainingData": "historicalTrainingData", 
+        "overviewIndustrialData": "overview_industrialdata",
+        "powerSavings": "powerSavings",
+        "postCheck": "postCheck"
+      }
+    },
+    
+    "processing_parameters": {
+      "thresholds": {
+        "suction_pressure_tolerance": 50,
+        "flowrate_threshold": 10,
+        "density_threshold": 8
+      },
+      "time_windows": {
+        "overview_data_hours": 5,
+        "baseline_window_hours": 0.5
+      },
+      "power_conversion": {
+        "hp_to_kw_factor": 0.7457
+      }
+    },
+    
+    "field_mappings": {
+      "live_data_keys": {
+        "flowrate": "Gateway_Flowrate",
+        "density": "673bb704d8de9554af71ae04",
+        "total_power": "total_power"
+      },
+      "historical_data_keys": {
+        "flowrate": "gateway_flowrate_hb",
+        "density": "gateway_density_hb",
+        "total_power": "Total_power"
+      },
+      "system_insights_keys": {
+        "flowrate": "gateway_flowrate",
+        "density": "gateway_density"
+      }
+    },
+    
+    "pump_mappings": {
+      "suction_pressure": {
+        "GATP": {
+          "live_field": "GATP_Suction_Pressure",
+          "historical_field": "Gateway_Suction_Pressure_Act"
+        },
+        "HANP": {
+          "live_field": "HANP_Suction_Pressure", 
+          "historical_field": "Hangingstone_Suction_Pressure_Act"
+        },
+        "MARQ": {
+          "live_field": "MARQ_Suction_Pressure",
+          "historical_field": "MarianaLake_Suction_Pressure_Act"
+        },
+        "WANP": {
+          "live_field": "WANP_Suction_Pressure",
+          "historical_field": "WanderingRiver_Suction_Pressure_Act"
+        },
+        "GRAP": {
+          "live_field": "GRAP_Suction_Pressure",
+          "historical_field": "Grassland_Suction_Pressure_Act"
+        },
+        "NEWP": {
+          "live_field": "NEWP_Suction_Pressure",
+          "historical_field": "Newbrook_Suction_Pressure_Act"
+        },
+        "SCOP": {
+          "live_field": "SCOP_Suction_Pressure",
+          "historical_field": "Scotford_Suction_Pressure_Act"
+        }
+      },
+      "pump_status": {
+        "GATP_pump1": "Gateway_Pump1_Status",
+        "GATP_pump2": "Gateway_Pump2_Status",
+        "HANP_pump1": "Hangingstone_Pump1_Status",
+        "HANP_pump2": "Hangingstone_Pump2_Status",
+        "MARQ_pump1": "MarianaLake_Pump1_Status",
+        "MARQ_pump2": "MarianaLake_Pump2_Status",
+        "WANP_pump": "WanderingRiver_Pump_Status",
+        "GRAP_pump": "Grassland_Pump_Status",
+        "NEWP_pump": "Newbrook_Pump_Status",
+        "SCOP_pump": "Scotford_Pump_Status"
+      },
+      "exclude_from_suction_check": ["GATP"]
+    },
+    
+    "operational_config": {
+      "ref_id": "Canada|Line7",
+      "timezone": "America/Toronto",
+      "schedule": {
+        "cron_expression": "0 0 1 * * ?",
+        "description": "Daily at 1:00 AM"
+      }
+    },
+    
+    "notification_config": {
+      "slack": {
+        "enabled": true,
+        "webhook_url": "${SLACK_WEBHOOK_URL}",
+        "channel": "#power-savings-alerts",
+        "success_template": "✅ Power Savings Pipeline completed successfully. Total Potential: ${aggregation.total_potential} kW, Total Actual: ${aggregation.total_actual} kW",
+        "error_template": "❌ Power Savings Pipeline failed. Error: ${aggregation.error_message}"
+      },
+      "email": {
+        "enabled": true,
+        "smtp_server": "smtp.yourcompany.com",
+        "smtp_port": 587,
+        "recipients": ["admin@yourcompany.com", "ops@yourcompany.com"],
+        "subject_success": "Power Savings Pipeline - Success Report",
+        "subject_error": "Power Savings Pipeline - Error Alert"
+      }
+    },
+    
+    "monitoring": {
+      "data_provenance_retention_days": 30,
+      "flow_file_expiration_hours": 24,
+      "backpressure_threshold": 10000,
+      "bulletin_levels": ["ERROR", "WARN"],
+      "performance_monitoring": {
+        "enabled": true,
+        "metrics_collection_interval_seconds": 60
+      }
+    }
+  }
+}
